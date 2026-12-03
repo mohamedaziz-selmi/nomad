@@ -1,0 +1,154 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:nomad_core/nomad_core.dart';
+import 'package:nomad_ui/nomad_ui.dart';
+import 'package:qr/qr.dart';
+
+import 'models.dart';
+import 'repository.dart';
+import 'services.dart';
+
+class GroupsExperience extends StatefulWidget {
+  const GroupsExperience({super.key, required this.repository, this.session});
+  final GroupsRepository repository;
+  final ValueListenable<NomadSession?>? session;
+  @override State<GroupsExperience> createState() => _GroupsExperienceState();
+}
+
+class _GroupsExperienceState extends State<GroupsExperience> {
+  late final _offline = ValueNotifier<NomadSession?>(const NomadSession(userId: 'offline', displayName: 'Traveller', offline: true));
+  ValueListenable<NomadSession?> get current => widget.session ?? _offline;
+  @override void dispose() { _offline.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<NomadSession?>(
+      valueListenable: current,
+      builder: (context, session, _) => AnimatedBuilder(
+        animation: widget.repository,
+        builder: (context, _) => DefaultTabController(
+          length: 3,
+          child: Material(
+            color: context.nomadColors.surfaceGround,
+            child: CustomScrollView(slivers: [
+              NomadSliverAppBar(
+                kicker: 'GUIDES & TRAVEL GROUPS',
+                title: 'Groups',
+                actions: [NomadAppBarAction(icon: NomadGlyphs.add, label: 'Create group', onPressed: () => _create(context, session))],
+              ),
+              SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(context.nomadColors.surfaceGround)),
+              SliverFillRemaining(hasScrollBody: true, child: TabBarView(children: [
+                GroupsList(repository: widget.repository, session: session, onOpen: (g) => _open(context, g, session)),
+                GuidesList(repository: widget.repository),
+                GroupsMapPage(repository: widget.repository, session: session, embedded: true),
+              ])),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+  Future<void> _create(BuildContext context, NomadSession? session) async {
+    final draft = await showModalBottomSheet<_GroupDraft>(context: context, isScrollControlled: true, builder: (_) => const _GroupForm());
+    if (draft == null) return;
+    try {
+      final group = await widget.repository.createGroup(ownerId: session?.userId ?? 'offline', ownerName: session?.displayName ?? 'Traveller', name: draft.name, description: draft.description, destination: draft.destination, maxMembers: draft.maxMembers, visibility: draft.visibility);
+      if (context.mounted) _open(context, group, session);
+    } catch (error) { if (context.mounted) _error(context, error); }
+  }
+  void _open(BuildContext context, TravelGroup group, NomadSession? session) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GroupDetailPage(repository: widget.repository, group: group, session: session)));
+}
+
+class _TabsDelegate extends SliverPersistentHeaderDelegate {
+  const _TabsDelegate(this.color);
+  final Color color;
+  @override double get minExtent => 52;
+  @override double get maxExtent => 52;
+  @override Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Material(color: color, child: const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: 'My groups'), Tab(text: 'Guides'), Tab(text: 'Map')]));
+  @override bool shouldRebuild(_TabsDelegate oldDelegate) => oldDelegate.color != color;
+}
+
+class GroupsList extends StatefulWidget {
+  const GroupsList({super.key, required this.repository, required this.session, required this.onOpen});
+  final GroupsRepository repository;
+  final NomadSession? session;
+  final ValueChanged<TravelGroup> onOpen;
+  @override State<GroupsList> createState() => _GroupsListState();
+}
+class _GroupsListState extends State<GroupsList> {
+  List<TravelGroup> groups = const [];
+  String query = '';
+  String get userId => widget.session?.userId ?? 'offline';
+  @override void initState() { super.initState(); load(); }
+  @override void didUpdateWidget(GroupsList old) { super.didUpdateWidget(old); if (old.session?.userId != widget.session?.userId) load(); }
+  Future<void> load() async { try { final value = await widget.repository.groupsFor(userId); if (mounted) setState(() => groups = value); } catch (_) {} }
+  @override
+  Widget build(BuildContext context) {
+    final margin = NomadLayout.of(context).screenMargin;
+    final shown = groups.where((g) => '${g.name} ${g.destination}'.toLowerCase().contains(query.toLowerCase())).toList();
+    return RefreshIndicator(onRefresh: load, child: ListView(padding: EdgeInsets.fromLTRB(margin, 16, margin, 120), children: [
+      NomadTextField(label: 'Search groups', hint: 'Destination or group name', onChanged: (v) => setState(() => query = v)),
+      const SizedBox(height: 14),
+      if (shown.isEmpty) NomadEmptyState(title: 'No groups yet', message: 'Create a group for your next journey or join a public group.', actions: [NomadButton(label: 'Create a group', onPressed: () => _create(context))]) else for (final group in shown) Padding(padding: const EdgeInsets.only(bottom: 12), child: GroupCard(group: group, onTap: () => widget.onOpen(group))),
+    ]));
+  }
+  Future<void> _create(BuildContext context) async { final draft = await showModalBottomSheet<_GroupDraft>(context: context, isScrollControlled: true, builder: (_) => const _GroupForm()); if (draft == null) return; try { await widget.repository.createGroup(ownerId: userId, ownerName: widget.session?.displayName ?? 'Traveller', name: draft.name, description: draft.description, destination: draft.destination, maxMembers: draft.maxMembers, visibility: draft.visibility); await load(); } catch (e) { if (context.mounted) _error(context, e); } }
+}
+
+class GroupCard extends StatelessWidget {
+  const GroupCard({super.key, required this.group, required this.onTap});
+  final TravelGroup group;
+  final VoidCallback onTap;
+  @override Widget build(BuildContext context) => NomadCard(child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Expanded(child: NomadText(group.name, spec: NomadTypeTokens.titleM)), NomadPill(group.visibility == GroupVisibility.public ? 'Public' : 'Private')]), const SizedBox(height: 8), NomadText(group.destination, spec: NomadTypeTokens.bodyM, color: context.nomadColors.inkSecondary), if (group.description.isNotEmpty) ...[const SizedBox(height: 6), NomadText(group.description, spec: NomadTypeTokens.bodyS, color: context.nomadColors.inkSecondary, maxLines: 2)], const SizedBox(height: 12), NomadText('Up to ${group.maxMembers} travellers', spec: NomadTypeTokens.bodyS, color: context.nomadColors.inkTertiary)])));
+}
+
+class GuidesList extends StatefulWidget {
+  const GuidesList({super.key, required this.repository});
+  final GroupsRepository repository;
+  @override State<GuidesList> createState() => _GuidesListState();
+}
+class _GuidesListState extends State<GuidesList> {
+  String query = '';
+  @override Widget build(BuildContext context) { final margin = NomadLayout.of(context).screenMargin; final guides = widget.repository.localGuides().where((g) => '${g.name} ${g.destination} ${g.specialties.join(' ')}'.toLowerCase().contains(query.toLowerCase())).toList(); return ListView(padding: EdgeInsets.fromLTRB(margin, 16, margin, 120), children: [NomadTextField(label: 'Search guides', hint: 'Destination, language or interest', onChanged: (v) => setState(() => query = v)), const SizedBox(height: 14), const NomadNotice('Local recommendations only; no guide ratings or verification are fabricated.'), const SizedBox(height: 12), for (final guide in guides) Padding(padding: const EdgeInsets.only(bottom: 12), child: GuideCard(guide: guide, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GuideDetailPage(guide: guide))))) ]); }
+}
+class GuideCard extends StatelessWidget { const GuideCard({super.key, required this.guide, required this.onTap}); final Guide guide; final VoidCallback onTap; @override Widget build(BuildContext context) => NomadCard(child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18), child: Row(children: [CircleAvatar(child: Text(guide.name[0])), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NomadText(guide.name, spec: NomadTypeTokens.titleM), NomadText('${guide.destination} · ${guide.specialties.first}', spec: NomadTypeTokens.bodyS, color: context.nomadColors.inkSecondary), const SizedBox(height: 4), NomadText(guide.bio, spec: NomadTypeTokens.bodyS, maxLines: 2)])]))); }
+class GuideDetailPage extends StatelessWidget { const GuideDetailPage({super.key, required this.guide}); final Guide guide; @override Widget build(BuildContext context) => Scaffold(backgroundColor: context.nomadColors.surfaceGround, body: CustomScrollView(slivers: [NomadSliverAppBar(kicker: 'LOCAL GUIDE', title: guide.name, onBack: () => Navigator.pop(context)), SliverPadding(padding: EdgeInsets.all(NomadLayout.of(context).screenMargin), sliver: SliverToBoxAdapter(child: NomadCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NomadText(guide.bio, spec: NomadTypeTokens.bodyM), const SizedBox(height: 14), NomadText('Languages: ${guide.languages.join(', ')}', spec: NomadTypeTokens.bodyS), const SizedBox(height: 8), Wrap(spacing: 8, children: [for (final item in guide.specialties) NomadPill(item)]), const SizedBox(height: 14), const NomadNotice('No booking or payment is made from Guides yet.')]))))])); }
+
+class GroupDetailPage extends StatefulWidget { const GroupDetailPage({super.key, required this.repository, required this.group, required this.session}); final GroupsRepository repository; final TravelGroup group; final NomadSession? session; @override State<GroupDetailPage> createState() => _GroupDetailState(); }
+class _GroupDetailState extends State<GroupDetailPage> {
+  List<GroupMember> members = const [];
+  List<MeetingPoint> points = const [];
+  List<GroupPoll> polls = const [];
+  String get userId => widget.session?.userId ?? 'offline';
+  bool get manager => members.any((m) => m.userId == userId && (m.role == GroupMemberRole.owner || m.role == GroupMemberRole.admin));
+  @override void initState() { super.initState(); load(); }
+  Future<void> load() async { try { final m = await widget.repository.members(widget.group.id); final p = await widget.repository.meetingPoints(widget.group.id, viewerId: userId); final q = await widget.repository.polls(widget.group.id, viewerId: userId); if (mounted) setState(() { members = m; points = p; polls = q; }); } catch (_) {} }
+  @override Widget build(BuildContext context) { final children = <Widget>[_block('Members', members.map((m) => ListTile(contentPadding: EdgeInsets.zero, leading: CircleAvatar(child: Text(m.displayName[0])), title: Text(m.displayName), subtitle: Text(m.role.name))).toList()), _block('Meeting points', [...points.map((p) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.flag_outlined), title: Text(p.name), subtitle: Text(p.address))), if (manager) NomadButton.secondary(label: 'Add meeting point', onPressed: () => _addPoint(context))]), _block('Polls', [...polls.map((p) => PollCard(poll: p, userId: userId, repository: widget.repository, onChanged: load)), if (manager) NomadButton.secondary(label: 'Create a poll', onPressed: () => _addPoll(context))]), Row(children: [Expanded(child: NomadButton(label: 'Open map', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GroupsMapPage(repository: widget.repository, session: widget.session, group: widget.group)))), const SizedBox(width: 8), Expanded(child: NomadButton.secondary(label: 'Invite', onPressed: manager ? () => _invite(context) : null))]), if (!members.any((m) => m.userId == userId)) NomadButton.secondary(label: 'Join group', onPressed: () => _join(context)) else if (widget.group.ownerId != userId) NomadButton.ghost(label: 'Leave group', onPressed: () => _leave(context))]; return Scaffold(backgroundColor: context.nomadColors.surfaceGround, body: CustomScrollView(slivers: [NomadSliverAppBar(kicker: 'TRAVEL GROUP', title: widget.group.name, onBack: () => Navigator.pop(context)), SliverPadding(padding: EdgeInsets.all(NomadLayout.of(context).screenMargin), sliver: SliverList(delegate: SliverChildListDelegate([NomadText(widget.group.destination, spec: NomadTypeTokens.titleM), const SizedBox(height: 8), NomadText(widget.group.description, spec: NomadTypeTokens.bodyM), const SizedBox(height: 18), ...children])))])); }
+  Widget _block(String title, List<Widget> children) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [NomadText(title, spec: NomadTypeTokens.labelMicro, color: context.nomadColors.inkTertiary), const SizedBox(height: 8), NomadCard(child: Column(children: children.isEmpty ? [const NomadNotice('Nothing here yet.')] : children)), const SizedBox(height: 18)]);
+  Future<void> _join(BuildContext context) async { try { await widget.repository.join(widget.group.id, userId: userId, displayName: widget.session?.displayName ?? 'Traveller'); await load(); } catch (e) { if (context.mounted) _error(context, e); } }
+  Future<void> _leave(BuildContext context) async { try { await widget.repository.leave(widget.group.id, userId: userId); if (context.mounted) Navigator.pop(context); } catch (e) { if (context.mounted) _error(context, e); } }
+  Future<void> _addPoint(BuildContext context) async { final draft = await showModalBottomSheet<_PointDraft>(context: context, isScrollControlled: true, builder: (_) => const _PointForm()); if (draft == null) return; try { await widget.repository.createMeetingPoint(MeetingPoint(id: 'point-${DateTime.now().microsecondsSinceEpoch}', groupId: widget.group.id, creatorId: userId, name: draft.name, description: draft.description, latitude: draft.latitude, longitude: draft.longitude, address: draft.address, at: null, status: 'planned'), actorId: userId); await load(); } catch (e) { if (context.mounted) _error(context, e); } }
+  Future<void> _addPoll(BuildContext context) async { final draft = await showModalBottomSheet<_PollDraft>(context: context, isScrollControlled: true, builder: (_) => const _PollForm()); if (draft == null) return; try { await widget.repository.createPoll(groupId: widget.group.id, creatorId: userId, question: draft.question, options: draft.options); await load(); } catch (e) { if (context.mounted) _error(context, e); } }
+  Future<void> _invite(BuildContext context) async { try { final invitation = await widget.repository.createInvitation(widget.group.id, creatorId: userId); if (context.mounted) showDialog(context: context, builder: (_) => _InvitationDialog(group: widget.group, invitation: invitation)); } catch (e) { if (context.mounted) _error(context, e); } }
+}
+
+class PollCard extends StatefulWidget { const PollCard({super.key, required this.poll, required this.userId, required this.repository, required this.onChanged}); final GroupPoll poll; final String userId; final GroupsRepository repository; final VoidCallback onChanged; @override State<PollCard> createState() => _PollState(); }
+class _PollState extends State<PollCard> { String? selected; @override Widget build(BuildContext context) { return Column(children: [Text(widget.poll.question), for (final option in widget.poll.options) RadioListTile<String>(value: option.id, groupValue: selected, onChanged: widget.poll.open ? (value) => setState(() => selected = value) : null, title: Text(option.label)), if (widget.poll.open) NomadButton(label: 'Vote', compact: true, onPressed: selected == null ? null : () async { try { await widget.repository.vote(widget.poll.id, [selected!], userId: widget.userId); widget.onChanged(); } catch (e) { if (mounted) _error(context, e); } })]); } }
+
+class GroupsMapPage extends StatefulWidget { const GroupsMapPage({super.key, required this.repository, required this.session, this.group, this.embedded = false}); final GroupsRepository repository; final NomadSession? session; final TravelGroup? group; final bool embedded; @override State<GroupsMapPage> createState() => _GroupsMapState(); }
+class _GroupsMapState extends State<GroupsMapPage> { LatLng center = GroupsMapConfig.fallbackCenter; List<MeetingPoint> points = const []; List<SharedLocation> locations = const []; List<Attraction> attractions = const []; bool loading = false; String? message; String get userId => widget.session?.userId ?? 'offline'; @override void initState() { super.initState(); _load(); } Future<void> _load() async { if (widget.group == null) return; try { points = await widget.repository.meetingPoints(widget.group!.id, viewerId: userId); locations = await widget.repository.sharedLocations(widget.group!.id, viewerId: userId); if (mounted) setState(() {}); } catch (_) {} } Future<void> _locate() async { final result = await groupsCurrentPosition(); if (!mounted) return; if (result.$1 != null) setState(() { center = result.$1!; message = null; }); else setState(() => message = result.$2); } Future<void> _search() async { setState(() { loading = true; message = null; }); try { final result = await NearbyAttractionsService().around(center); if (mounted) setState(() => attractions = result); } catch (e) { if (mounted) setState(() => message = e.toString()); } finally { if (mounted) setState(() => loading = false); } } @override Widget build(BuildContext context) { final colors = context.nomadColors; final markers = <Marker>[for (final p in points) Marker(point: LatLng(p.latitude, p.longitude), width: 48, height: 48, child: Tooltip(message: p.name, child: Icon(Icons.flag_outlined, color: colors.accentArrow, size: 34))), for (final l in locations) Marker(point: LatLng(l.latitude, l.longitude), width: 48, height: 48, child: Tooltip(message: l.displayName, child: Icon(Icons.person_pin_circle_outlined, color: colors.accentNow, size: 34))), for (final a in attractions) Marker(point: a.point, width: 48, height: 48, child: Tooltip(message: a.name, child: Icon(Icons.place_outlined, color: colors.accentMeadow, size: 34)))]; final map = FlutterMap(options: MapOptions(initialCenter: center, initialZoom: 12, interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate)), children: [GroupsMapConfig.tiles(), MarkerLayer(markers: markers), GroupsMapConfig.attribution()]); final body = Column(children: [Expanded(child: map), if (message != null) Padding(padding: const EdgeInsets.all(8), child: NomadNotice(message!, problem: true)), SizedBox(height: 56, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [NomadButton.secondary(label: 'Use my location', compact: true, onPressed: _locate), NomadButton(label: loading ? 'Searching…' : 'Nearby attractions', compact: true, onPressed: loading ? null : _search)]))]); if (widget.embedded) return body; return Scaffold(backgroundColor: colors.surfaceGround, body: SafeArea(child: Column(children: [NomadSliverAppBar(kicker: 'GROUP MAP', title: widget.group?.name ?? 'Explore', onBack: () => Navigator.pop(context)), Expanded(child: body)])); } }
+
+class _GroupDraft { const _GroupDraft({required this.name, required this.description, required this.destination, required this.maxMembers, required this.visibility}); final String name; final String description; final String destination; final int maxMembers; final GroupVisibility visibility; }
+class _GroupForm extends StatefulWidget { const _GroupForm({super.key}); @override State<_GroupForm> createState() => _GroupFormState(); }
+class _GroupFormState extends State<_GroupForm> { final name = TextEditingController(); final description = TextEditingController(); final destination = TextEditingController(); final max = TextEditingController(text: '20'); GroupVisibility visibility = GroupVisibility.public; @override void dispose() { name.dispose(); description.dispose(); destination.dispose(); max.dispose(); super.dispose(); } @override Widget build(BuildContext context) => _Sheet(title: 'Create a group', children: [NomadTextField(label: 'Group name', controller: name), const SizedBox(height: 12), NomadTextField(label: 'Destination', controller: destination), const SizedBox(height: 12), NomadTextField(label: 'Description', controller: description, minLines: 2, maxLines: 4), const SizedBox(height: 12), NomadTextField(label: 'Maximum members', controller: max, keyboardType: TextInputType.number), const SizedBox(height: 12), NomadChoiceRow(value: visibility, options: const [GroupVisibility.public, GroupVisibility.private], onChanged: (value) => setState(() => visibility = value)), const SizedBox(height: 16), NomadButton(label: 'Create group', expand: true, onPressed: () { if (name.text.trim().isEmpty || destination.text.trim().isEmpty) return; Navigator.pop(context, _GroupDraft(name: name.text, description: description.text, destination: destination.text, maxMembers: int.tryParse(max.text) ?? 20, visibility: visibility)); })]); }
+class _PointDraft { const _PointDraft({required this.name, required this.description, required this.address, required this.latitude, required this.longitude}); final String name; final String description; final String address; final double latitude; final double longitude; }
+class _PointForm extends StatefulWidget { const _PointForm({super.key}); @override State<_PointForm> createState() => _PointFormState(); }
+class _PointFormState extends State<_PointForm> { final name = TextEditingController(); final description = TextEditingController(); final address = TextEditingController(); final latitude = TextEditingController(text: '36.8065'); final longitude = TextEditingController(text: '10.1815'); @override void dispose() { for (final controller in [name, description, address, latitude, longitude]) controller.dispose(); super.dispose(); } @override Widget build(BuildContext context) => _Sheet(title: 'Add meeting point', children: [NomadTextField(label: 'Name', controller: name), const SizedBox(height: 12), NomadTextField(label: 'Address', controller: address), const SizedBox(height: 12), NomadTextField(label: 'Description', controller: description, minLines: 2, maxLines: 3), const SizedBox(height: 12), Row(children: [Expanded(child: NomadTextField(label: 'Latitude', controller: latitude, keyboardType: TextInputType.number)), const SizedBox(width: 8), Expanded(child: NomadTextField(label: 'Longitude', controller: longitude, keyboardType: TextInputType.number))]), const SizedBox(height: 16), NomadButton(label: 'Save point', expand: true, onPressed: () { final lat = double.tryParse(latitude.text); final lon = double.tryParse(longitude.text); if (name.text.trim().isEmpty || lat == null || lon == null) return; Navigator.pop(context, _PointDraft(name: name.text, description: description.text, address: address.text, latitude: lat, longitude: lon)); })]); }
+class _PollDraft { const _PollDraft({required this.question, required this.options}); final String question; final List<String> options; }
+class _PollForm extends StatefulWidget { const _PollForm({super.key}); @override State<_PollForm> createState() => _PollFormState(); }
+class _PollFormState extends State<_PollForm> { final question = TextEditingController(); final options = [TextEditingController(), TextEditingController()]; @override void dispose() { question.dispose(); for (final controller in options) controller.dispose(); super.dispose(); } @override Widget build(BuildContext context) => _Sheet(title: 'Create a poll', children: [NomadTextField(label: 'Question', controller: question), const SizedBox(height: 12), for (var index = 0; index < options.length; index++) Padding(padding: const EdgeInsets.only(bottom: 8), child: NomadTextField(label: 'Option ${index + 1}', controller: options[index])), NomadButton.ghost(label: 'Add option', compact: true, onPressed: () => setState(() => options.add(TextEditingController()))), NomadButton(label: 'Create poll', expand: true, onPressed: () => Navigator.pop(context, _PollDraft(question: question.text, options: [for (final controller in options) controller.text]))) ]); }
+class _InvitationDialog extends StatelessWidget { const _InvitationDialog({required this.group, required this.invitation}); final TravelGroup group; final GroupInvitation invitation; @override Widget build(BuildContext context) => AlertDialog(title: Text('Invite to ${group.name}'), content: Column(mainAxisSize: MainAxisSize.min, children: [SizedBox(width: 220, height: 220, child: CustomPaint(painter: _QrPainter(invitation.token))), const SizedBox(height: 12), SelectableText(invitation.token), const SizedBox(height: 8), Text('Valid until ${invitation.expiresAt.toLocal().toString().split(' ').first}.')]), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))]); }
+class _QrPainter extends CustomPainter { _QrPainter(this.value); final String value; @override void paint(Canvas canvas, Size size) { final image = QrImage(QrCode.fromData(data: value, errorCorrectLevel: QrErrorCorrectLevel.M)); final cell = size.shortestSide / image.moduleCount; canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white); final paint = Paint()..color = Colors.black; for (var y = 0; y < image.moduleCount; y++) { for (var x = 0; x < image.moduleCount; x++) { if (image.isDark(y, x)) canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell + .2, cell + .2), paint); } } } @override bool shouldRepaint(_QrPainter oldDelegate) => oldDelegate.value != value; }
+class _Sheet extends StatelessWidget { const _Sheet({required this.title, required this.children}); final String title; final List<Widget> children; @override Widget build(BuildContext context) => Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(context).bottom + 24), child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [NomadText(title, spec: NomadTypeTokens.displayS), const SizedBox(height: 18), ...children]))); }
+void _error(BuildContext context, Object error) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(error.toString())));

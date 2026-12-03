@@ -1,0 +1,4 @@
+{
+  "NOMAD_PAYMENTS_URL": "http://10.0.2.2:8787",
+  "STRIPE_PUBLISHABLE_KEY": "pk_test_replace_me"
+}

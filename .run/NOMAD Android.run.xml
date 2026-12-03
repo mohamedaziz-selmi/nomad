@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="NOMAD Android" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="additionalArgs" value="--dart-define-from-file=E:\Flutter\yes\nomad\nomad_app\stripe_keys.json --dart-define-from-file=E:\Flutter\yes\nomad\nomad_app\maptiler_keys.json" />
+    <option name="filePath" value="$PROJECT_DIR$/nomad_app/lib/main.dart" />
+    <method v="2" />
+  </configuration>
+</component>

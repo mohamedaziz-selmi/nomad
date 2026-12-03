@@ -1,0 +1,21 @@
+name: nomad_core
+description: NOMAD contracts and models shared by the shell and every module (NomadModule, NavDestination, TimelineSource, CarryProvider, EmergencyInfoProvider).
+publish_to: none
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path: ^1.9.1
+  sqflite: ^2.4.4+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqlite3: ^2.9.4
+  sqflite_common_ffi: ^2.3.7

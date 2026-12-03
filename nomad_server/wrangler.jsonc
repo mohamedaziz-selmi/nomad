@@ -1,0 +1,56 @@
+// NOMAD payments Worker: Stripe server side + the priced offer catalogue (D1).
+// Secrets (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET) are never in this file:
+// production uses `wrangler secret put`, local runs use .dev.vars (gitignored).
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "nomad-payments",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-10-01",
+	// The Stripe SDK needs Node built-ins.
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "nomad",
+			// Replace with the id printed by `npx wrangler d1 create nomad` before deploying.
+			// Local runs (`wrangler dev`, tests) work with this placeholder.
+			"database_id": "07372c0c-f827-4cba-9d1f-2c7ad83db04f",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "nomad",
+			"database_name": "nomad",
+			"database_id": "07372c0c-f827-4cba-9d1f-2c7ad83db04f"
+		}
+	],
+	"vars": {
+		"FIREBASE_PROJECT_ID": "YOUR_PROJECT_ID",
+		// How long an unpaid payment holds its seat or nights.
+		"HOLD_MINUTES": "30",
+		// Refuse sk_live_ keys until live payments are deliberately turned on.
+		"ALLOW_LIVE_PAYMENTS": "false",
+		// Sends NOMAD's emails (Gmail SMTP). Its App Password is the secret GMAIL_APP_PASSWORD.
+		"GMAIL_USER": "your-sender@gmail.com",
+		// AI assistants. The key is the secret GEMINI_API_KEY.
+		"GEMINI_MODEL": "gemini-3.8-flash",
+		// AI requests per user, per assistant, per day (protects the free Gemini quota).
+		"AI_DAILY_LIMIT": "30",
+		// Feedback & Support AI (review writer, complaint replies, quality insights). The key is the secret GROQ_API_KEY.
+		"GROQ_MODEL": "openai/gpt-oss-120b",
+		// Exchange-rate lookups per user per day (ExchangeRate-API, no key); cached rates (6 h) do not count.
+		"FX_DAILY_LIMIT": "50",
+		// Private self-hosted T5 gateway; the shared token is a Worker secret.
+		"T5_INFERENCE_URL": "http://127.0.0.1:8090"
+	},
+	// Releases expired holds and cancels their PaymentIntents (free-plan cron).
+	"triggers": {
+		"crons": [
+			"*/15 * * * *"
+		]
+	},
+	"observability": {
+		"enabled": true
+	}
+}

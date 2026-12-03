@@ -1,0 +1,29 @@
+name: module_feedback
+description: NOMAD customer feedback, complaints and quality management module.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  nomad_core:
+  nomad_ui:
+  sqflite: ^2.4.4+1
+  # Quality analytics charts and the downloadable PDF quality report.
+  fl_chart: ^1.3.0
+  pdf: ^3.13.1
+  # Reads reviews, complaint replies and status updates aloud (same engine as Care).
+  flutter_tts: ^4.2.5
+  # Dictating reviews, complaints and follow-ups (same recogniser as Care).
+  speech_to_text: ^7.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqlite3: ^2.9.4
+  sqflite_common_ffi: ^2.3.7

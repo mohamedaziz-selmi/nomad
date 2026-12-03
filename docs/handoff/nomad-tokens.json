@@ -1,0 +1,274 @@
+{
+  "$meta": {
+    "name": "NOMAD design tokens",
+    "version": "1.1.0",
+    "units": "dp / sp (Flutter logical pixels)",
+    "note": "Colors are sRGB hex. Alpha in hex8 (#RRGGBBAA).",
+    "changes": "1.1.0 (2026-10-11, team decision): typefaces replaced. Display/labels: Barlow Condensed (signage). Text: Atkinson Hyperlegible Next. Data: Atkinson Hyperlegible Mono. mono.kicker/mono.micro renamed label.kicker/label.micro and moved to the display family. Colours, spacing, motion unchanged."
+  },
+  "color": {
+    "dark": {
+      "surface.ground": "#0F1211",
+      "surface.raised": "#161A18",
+      "surface.card": "#1D2220",
+      "surface.sunken": "#262C29",
+      "surface.sheet": "#161A18",
+      "surface.nav": "#121614",
+      "ink.primary": "#EDF0EA",
+      "ink.secondary": "#A5ACA6",
+      "ink.tertiary": "#7F8781",
+      "line.hairline": "#E8F0EA17",
+      "line.strong": "#E8F0EA2E",
+      "accent.meadow": "#6BE3A4",
+      "accent.arrow": "#5C9DFF",
+      "accent.now": "#FFB24A",
+      "signal.sos": "#E5483D",
+      "action.primary.bg": "#6BE3A4",
+      "action.primary.fg": "#06140C",
+      "action.secondary.bg": "#E8F0EA14",
+      "action.secondary.fg": "#EDF0EA",
+      "state.selected.bg": "#5C9DFF29",
+      "state.selected.fg": "#A9CBFF",
+      "state.focusRing": "#5C9DFF",
+      "nav.indicator": "#6BE3A429",
+      "nav.active": "#6BE3A4",
+      "path.travelled": "#7F8781",
+      "path.future": "#E8F0EA2E",
+      "path.origin": "#FFECD6D9",
+      "badge.overlap.bg": "#FFB24A29",
+      "badge.cancel.bg": "#E5483D24",
+      "scrim": "#05080780",
+      "elevation.lift": "none (use line.hairline border)"
+    },
+    "light": {
+      "surface.ground": "#F2EFE7",
+      "surface.raised": "#FAF8F3",
+      "surface.card": "#FFFFFF",
+      "surface.sunken": "#E2DDD0",
+      "surface.sheet": "#FAF8F3",
+      "surface.nav": "#FAF8F3",
+      "ink.primary": "#141C18",
+      "ink.secondary": "#4C5751",
+      "ink.tertiary": "#5F6963",
+      "line.hairline": "#16201B17",
+      "line.strong": "#16201B33",
+      "accent.meadow": "#0B8150",
+      "accent.arrow": "#1C56F0",
+      "accent.now": "#A85500",
+      "signal.sos": "#D3241C",
+      "action.primary.bg": "#141C18",
+      "action.primary.fg": "#F7F5EF",
+      "action.secondary.bg": "#16201B11",
+      "action.secondary.fg": "#141C18",
+      "state.selected.bg": "#1C56F01A",
+      "state.selected.fg": "#1C56F0",
+      "state.focusRing": "#1C56F0",
+      "nav.indicator": "#141C1814",
+      "nav.active": "#141C18",
+      "path.travelled": "#5F6963",
+      "path.future": "#16201B33",
+      "path.origin": "#141C1899",
+      "badge.overlap.bg": "#A8550024",
+      "badge.cancel.bg": "#D3241C1F",
+      "scrim": "#05080780",
+      "elevation.lift": "0 1 2 #3C280A0F, 0 12 26 -16 #3C280A4D"
+    },
+    "emergency (theme-independent)": {
+      "ground": "#0A0A0A",
+      "ink": "#FFFFFF",
+      "ink.muted": "#9AA19B",
+      "line": "#FFFFFF2E",
+      "call.bg": "#FF3B30",
+      "call.fg": "#FFFFFF",
+      "card.bg": "#FFFFFF",
+      "card.fg": "#0A0A0A",
+      "stale": "#FFB24A"
+    }
+  },
+  "typography": {
+    "families": {
+      "display": "Barlow Condensed (static 600/700) — bundled. Titles, city names, signage-style labels",
+      "ui": "Atkinson Hyperlegible Next (variable: wght 200–800) — bundled. Everything read or tapped",
+      "data": "Atkinson Hyperlegible Mono (variable: wght 200–800) — bundled. Codes, times, coordinates"
+    },
+    "styles": {
+      "display.l": {
+        "family": "display",
+        "size": 44,
+        "height": 1.0,
+        "weight": 700,
+        "tracking": -0.005,
+        "maxScale": 1.3
+      },
+      "display.m": {
+        "family": "display",
+        "size": 34,
+        "height": 1.04,
+        "weight": 700,
+        "tracking": 0,
+        "maxScale": 1.3
+      },
+      "display.s": {
+        "family": "display",
+        "size": 28,
+        "height": 1.08,
+        "weight": 700,
+        "tracking": 0,
+        "maxScale": 1.4
+      },
+      "title.l": {
+        "family": "ui",
+        "size": 18,
+        "height": 1.25,
+        "weight": 700
+      },
+      "title.m": {
+        "family": "ui",
+        "size": 15.5,
+        "height": 1.25,
+        "weight": 700
+      },
+      "body.m": {
+        "family": "ui",
+        "size": 14.5,
+        "height": 1.45,
+        "weight": 400
+      },
+      "body.s": {
+        "family": "ui",
+        "size": 13,
+        "height": 1.4,
+        "weight": 400
+      },
+      "label.m": {
+        "family": "ui",
+        "size": 14,
+        "height": 1.0,
+        "weight": 700
+      },
+      "label.nav": {
+        "family": "ui",
+        "size": 12,
+        "height": 1.0,
+        "weight": 500,
+        "activeWeight": 700,
+        "minSize": 10.5,
+        "maxScale": 1.15
+      },
+      "mono.m": {
+        "family": "data",
+        "size": 13,
+        "height": 1.3,
+        "weight": 500
+      },
+      "label.kicker": {
+        "family": "display",
+        "size": 13,
+        "height": 1.2,
+        "weight": 600,
+        "tracking": 0.06,
+        "case": "upper"
+      },
+      "label.micro": {
+        "family": "display",
+        "size": 12,
+        "height": 1.25,
+        "weight": 600,
+        "tracking": 0.07,
+        "case": "upper"
+      }
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "screenMargin": 20,
+    "screenMarginCompact": 16
+  },
+  "radius": {
+    "chip": 8,
+    "button": 12,
+    "input": 14,
+    "card": 18,
+    "focusCard": 20,
+    "sheet": 28,
+    "pill": 999
+  },
+  "size": {
+    "minTouch": 48,
+    "buttonHeight": 48,
+    "buttonCompact": 40,
+    "inputHeight": 52,
+    "navBar": 64,
+    "navIndicator": {
+      "w": 56,
+      "h": 32
+    },
+    "kitTag": {
+      "h": 40,
+      "minW": 84
+    },
+    "sosKey": {
+      "visual": [
+        56,
+        36
+      ],
+      "hit": [
+        64,
+        48
+      ]
+    },
+    "hero": {
+      "regular": 260,
+      "compact": 168,
+      "hiddenWhen": "textScale >= 1.3 or screenHeight < 640"
+    },
+    "pathColumn": {
+      "regular": 72,
+      "compact": 52
+    },
+    "compactBreakpointWidth": 380
+  },
+  "motion": {
+    "drift": {
+      "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "short": 280,
+      "medium": 450,
+      "cinematic": 1300,
+      "stagger": 35,
+      "overshoot": 0
+    },
+    "pack": {
+      "spring": {
+        "stiffness": 600,
+        "dampingRatio": 0.82
+      },
+      "short": 120,
+      "medium": 340,
+      "flight": 420,
+      "overshootMax": 0.03,
+      "haptic": "lightImpact on land"
+    },
+    "composure": {
+      "curve": "easeInOutSine",
+      "beat": [
+        500,
+        900
+      ],
+      "preSpeechPause": 300,
+      "maxTranslate": 6,
+      "maxRotateDeg": 2
+    },
+    "still": {
+      "duration": 0,
+      "haptic": "heavyImpact on open"
+    },
+    "reducedMotion": "MediaQuery.disableAnimations → drift/pack durations 0 (or 150 ms crossfade where a cut is confusing); no flights, no loops"
+  }
+}

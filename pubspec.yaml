@@ -1,0 +1,29 @@
+name: nomad_workspace
+description: NOMAD monorepo root (pub workspace). No code lives here.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - nomad_app
+  - packages/nomad_ui
+  - packages/nomad_core
+  - packages/nomad_shell
+  - packages/module_profile
+  - packages/module_bookings
+  - packages/module_events
+  - packages/module_groups
+  - packages/module_care
+  - packages/module_feedback
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+dependencies:
+  cloud_firestore: ^7.1.0
+  cloud_functions: ^7.0.1
+  firebase_auth: ^7.0.1
+  firebase_core: ^5.1.0
+  fl_chart: ^1.3.0
+  flutter_tts: ^4.2.5
+  speech_to_text: ^7.5.0

@@ -1,0 +1,27 @@
+name: module_events
+description: NOMAD events module. Depends on nomad_ui and nomad_core only.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  nomad_core:
+  nomad_ui:
+  sqflite: ^2.4.4+1
+  http: ^1.6.0
+  path: ^1.9.1
+  crypto: ^3.0.7
+  cryptography: ^2.9.0
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.3.7+1

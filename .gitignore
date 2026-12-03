@@ -1,0 +1,47 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+coverage/
+
+# IDE
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Golden test failure output
+**/test/**/failures/
+
+# Iroh API keys (build-time, never committed). Template: nomad_app/iroh_keys.example.json
+nomad_app/iroh_keys.json
+
+# Payments Worker (nomad_server): secrets and local state, never committed.
+nomad_server/node_modules/
+nomad_server/.wrangler/
+nomad_server/.dev.vars
+nomad_server/.dev.vars.*
+!nomad_server/.dev.vars.example
+# Stripe publishable key and payments URL for the app (build-time). Template: nomad_app/stripe_keys.example.json
+nomad_app/stripe_keys.json
+# MapTiler key for the booking maps (build-time). Template: nomad_app/maptiler_keys.example.json
+nomad_app/maptiler_keys.json
+nomad_app/sync_server.json
+nomad_sync/.env
+nomad_sync/node_modules/
+
+# Firebase config (generate your own with flutterfire configure)
+nomad_app/android/app/google-services.json
+# Python
+__pycache__/
+*.pyc
+# Server secrets
+nomad_server/.env
+nomad_sync/.env

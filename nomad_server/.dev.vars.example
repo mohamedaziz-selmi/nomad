@@ -1,0 +1,6 @@
+# Copy to .dev.vars (gitignored) for `wrangler dev`. Test-mode keys only.
+# Production uses `npx wrangler secret put STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` instead.
+STRIPE_SECRET_KEY=sk_test_replace_me
+STRIPE_WEBHOOK_SECRET=whsec_replace_me
+# Feedback & Support AI (console.groq.com → API Keys). Production: npx wrangler secret put GROQ_API_KEY
+GROQ_API_KEY=gsk_replace_me

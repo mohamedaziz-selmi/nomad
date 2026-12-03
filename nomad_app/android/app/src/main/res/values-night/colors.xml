@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From nomad-tokens.json (dark) -->
+    <color name="nomad_ground">#0F1211</color>
+    <color name="nomad_line">#6BE3A4</color>
+    <color name="nomad_mark">#FFB24A</color>
+    <color name="nomad_ink">#EDF0EA</color>
+</resources>

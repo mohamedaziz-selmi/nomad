@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Tokens in sync with nomad-tokens.json
+        working-directory: packages/nomad_ui
+        run: |
+          dart run tool/gen_tokens.dart
+          dart format lib/src/tokens
+          git diff --exit-code lib/src/tokens
+
+      - name: No raw colours in module code
+        run: dart run tool/check_no_hex.dart
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed packages nomad_app/lib tool
+
+      - name: Analyze
+        run: flutter analyze packages nomad_app tool
+
+      # Goldens are platform-sensitive (generated on Windows so far); run them
+      # here once they are regenerated on Linux with --update-goldens.
+      - name: Tests
+        run: |
+          # Every package that has tests (module teams included).
+          for p in packages/*/; do
+            [ -d "$p/test" ] || continue
+            (cd "$p" && flutter test --exclude-tags golden) || exit 1
+          done
+
+      - name: Build APK
+        working-directory: nomad_app
+        run: flutter build apk --debug

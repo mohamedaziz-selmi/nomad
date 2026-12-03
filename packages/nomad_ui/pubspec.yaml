@@ -1,0 +1,55 @@
+name: nomad_ui
+description: NOMAD design system — tokens, theme extensions, components, motion presets, bundled fonts and shared icons.
+publish_to: none
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_parsing: ^1.1.0
+  phone_numbers_parser: ^9.0.29
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  http: ^1.6.0
+  geolocator: ^14.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+# Fonts are bundled (offline-first), OFL-licensed (assets/fonts/licenses):
+#   Barlow Condensed (static 600/700) — titles, city names, signage labels
+#   Atkinson Hyperlegible Next (variable wght) — everything read or tapped
+#   Atkinson Hyperlegible Mono (variable wght) — codes, times, coordinates
+# Variable files are declared once per weight in use, so Flutter matches them
+# without synthesising bold; the real weight comes from the `wght` axis.
+flutter:
+  # Shared hero art (handoff §10). Module art stays in its own package.
+  assets:
+    - assets/art/
+    - assets/fonts/licenses/
+    - assets/travel/
+  fonts:
+    - family: BarlowCondensed
+      fonts:
+        - { asset: assets/fonts/BarlowCondensed-SemiBold.ttf, weight: 500 }
+        - { asset: assets/fonts/BarlowCondensed-SemiBold.ttf, weight: 600 }
+        - { asset: assets/fonts/BarlowCondensed-Bold.ttf, weight: 700 }
+        - { asset: assets/fonts/BarlowCondensed-Bold.ttf, weight: 800 }
+    - family: AtkinsonHyperlegibleNext
+      fonts:
+        - { asset: assets/fonts/AtkinsonHyperlegibleNext-VF.ttf, weight: 400 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleNext-VF.ttf, weight: 500 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleNext-VF.ttf, weight: 600 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleNext-VF.ttf, weight: 700 }
+    - family: AtkinsonHyperlegibleMono
+      fonts:
+        - { asset: assets/fonts/AtkinsonHyperlegibleMono-VF.ttf, weight: 400 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleMono-VF.ttf, weight: 500 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleMono-VF.ttf, weight: 600 }
+        - { asset: assets/fonts/AtkinsonHyperlegibleMono-VF.ttf, weight: 700 }

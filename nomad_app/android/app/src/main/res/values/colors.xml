@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From nomad-tokens.json (light) -->
+    <color name="nomad_ground">#F2EFE7</color>
+    <color name="nomad_line">#0B8150</color>
+    <color name="nomad_mark">#A85500</color>
+    <color name="nomad_ink">#141C18</color>
+    <!-- Launcher icon is always the dark ground. -->
+    <color name="ic_launcher_background">#0F1211</color>
+</resources>

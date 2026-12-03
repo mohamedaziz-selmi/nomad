@@ -1,0 +1,33 @@
+name: module_bookings
+description: NOMAD bookings module. Depends on nomad_ui and nomad_core only.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  nomad_core:
+  nomad_ui:
+  # Payment receipts (same package as Care's health report).
+  pdf: ^3.13.1
+  # Maps (OpenStreetMap tiles), place search and "use my location".
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  geolocator: ^14.1.2
+  http: ^1.6.0
+  # The monthly bookings calendar.
+  table_calendar: ^3.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # The picture over the Bookings home (the Avatar theme, like Journey and Care).
+  assets:
+    - assets/art/

@@ -1,0 +1,14 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'models.dart';
+
+class EventsMapPage extends StatelessWidget {
+  const EventsMapPage({super.key, required this.events, this.activities = const []});
+  final List<NomadEvent> events; final List<({String name, double latitude, double longitude})> activities;
+  @override Widget build(BuildContext context) {
+    final points = <LatLng>[for (final e in events) if (e.latitude != null && e.longitude != null) LatLng(e.latitude!, e.longitude!), for (final a in activities) LatLng(a.latitude, a.longitude)];
+    final center = points.isEmpty ? const LatLng(36.8065, 10.1815) : points.first;
+    return Scaffold(appBar: AppBar(title: const Text('Activities map')), body: FlutterMap(options: MapOptions(initialCenter: center, initialZoom: points.isEmpty ? 6 : 13), children: [TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'app.nomad.nomad_app'), MarkerLayer(markers: [for (final e in events) if (e.latitude != null && e.longitude != null) Marker(point: LatLng(e.latitude!, e.longitude!), width: 52, height: 52, child: Tooltip(message: e.title, child: const Icon(Icons.event, color: Colors.indigo, size: 34))), for (final a in activities) Marker(point: LatLng(a.latitude, a.longitude), width: 52, height: 52, child: Tooltip(message: a.name, child: const Icon(Icons.place, color: Colors.deepOrange, size: 34)))]), const RichAttributionWidget(attributions: [TextSourceAttribution('OpenStreetMap contributors')]) ]));
+  }
+}

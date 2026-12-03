@@ -1,0 +1,22 @@
+# Render blueprint for the NOMAD sync service (free web service).
+# MONGODB_URI is entered by you in Render (sync: false): it holds the password.
+services:
+  - type: web
+    name: nomad-sync
+    runtime: node
+    plan: free
+    rootDir: nomad_sync
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: nomad
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: "22"

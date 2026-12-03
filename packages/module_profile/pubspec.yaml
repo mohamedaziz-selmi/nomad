@@ -1,0 +1,33 @@
+name: module_profile
+description: NOMAD user module — accounts on this phone (sign-up, sign-in, roles, recovery codes) and Me. Depends on nomad_ui and nomad_core only.
+publish_to: none
+version: 0.2.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.7
+  cryptography: ^2.9.0
+  nomad_core:
+  nomad_ui:
+  path: ^1.9.1
+  qr: ^3.0.2
+  sqflite: ^2.4.4+1
+  file_picker: ^13.3.2
+  printing: ^5.15.1
+  pdf: ^3.13.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.3.7
+  sqlite3: ^2.9.4
+
+flutter:
+  assets:
+    - assets/art/

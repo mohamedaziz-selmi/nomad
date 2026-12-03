@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where the camera app may write the prescription photo (PhotoPicker.kt). -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+    <!-- Android 9 and older: a saved health report, opened in the PDF viewer (DownloadsSaver.kt). -->
+    <external-files-path name="downloads" path="Download/" />
+</paths>
